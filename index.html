@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Learning Tracker</title>
+<style>
+:root{--bg:#f4f8fb;--card:#fff;--ink:#1b2733;--mut:#6b7885;--navy:#1f3a5f;--teal:#2a9d8f;--org:#e76f51;--line:#d9e2ec;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171f;--card:#18222d;--ink:#e6edf3;--mut:#93a1b0;--navy:#8fb4e3;--teal:#46c2b3;--line:#2a3846;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171f;--card:#18222d;--ink:#e6edf3;--mut:#93a1b0;--navy:#8fb4e3;--teal:#46c2b3;--line:#2a3846;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 16px}header h1{margin:0;font-size:1.15rem}header p{margin:2px 0 0;font-size:.82rem;opacity:.85}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:0 0 auto;border:0;background:none;color:var(--mut);font:inherit;font-size:.9rem;padding:8px 12px;border-radius:20px;cursor:pointer}
+nav button.on{background:var(--teal);color:#fff;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:1.1rem;color:var(--navy)}h3{margin:0 0 4px;font-size:1rem;color:var(--navy)}
+label{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 2px}
+input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+button.p{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;margin:10px 6px 0 0}
+button.s{background:none;color:var(--navy);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;margin:6px 6px 0 0}
+.note{font-size:.82rem;color:var(--mut)}.ok{color:var(--teal);font-weight:600}.warn{color:var(--org);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.sc{overflow-x:auto}.bar{height:14px;border-radius:7px;background:var(--teal);min-width:2px}.bar.g2{background:#8d99ae}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85rem}.row span:first-child{width:96px;flex:none}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.k{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.k b{display:block;font-size:1.3rem;color:var(--navy)}.k small{color:var(--mut)}
+.hide{display:none}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+<header><h1>📚 Student Learning Tracker</h1><p>Your data stays on this device. Nothing is uploaded.</p></header>
+<nav id="nav"></nav>
+<main>
+<section id="t-add">
+ <div class="card"><h2>Add a session</h2>
+ <p class="note">Use anonymous IDs like S001, never real names.</p>
+ <div class="g">
+  <div><label>Student ID</label><input id="f_id" placeholder="S001" autocapitalize="characters"></div>
+  <div><label>Grade</label><input id="f_grade" type="number" min="1" max="12" value="8"></div>
+  <div><label>Subject</label><input id="f_sub" placeholder="Maths"></div>
+  <div><label>Topic difficulty (1–5)</label><input id="f_dif" type="number" min="1" max="5" value="3"></div>
+  <div><label>Explanation style</label><select id="f_sty"><option value="chunked">Small steps</option><option value="whole">All at once</option></select></div>
+  <div><label>Feedback</label><select id="f_fb"><option value="immediate">Immediate</option><option value="delayed">Delayed</option></select></div>
+  <div><label>Confidence before (1–5)</label><input id="f_conf" type="number" min="1" max="5" step="0.5" value="3"></div>
+  <div><label>Questions asked</label><input id="f_q" type="number" min="0" value="2"></div>
+  <div><label>Practice minutes</label><input id="f_pm" type="number" min="0" value="30"></div>
+  <div><label>Mistakes made</label><input id="f_mm" type="number" min="0" value="3"></div>
+  <div><label>Mistakes student spotted</label><input id="f_ms" type="number" min="0" value="1"></div>
+  <div><label>Engagement (1–10)</label><input id="f_eng" type="number" min="1" max="10" step="0.5" value="6"></div>
+  <div><label>Quiz score before (0–100)</label><input id="f_pre" type="number" min="0" max="100" value="50"></div>
+  <div><label>Quiz score after (0–100)</label><input id="f_post" type="number" min="0" max="100" value="65"></div>
+ </div>
+ <button class="p" id="save">Save session</button><span id="msg" class="note"></span></div>
+</section>
+
+<section id="t-list" class="hide"><div class="card"><h2>Saved sessions</h2><div id="count" class="note"></div><div class="sc"><table id="tbl"></table></div></div></section>
+
+<section id="t-ins" class="hide"><div id="ins"></div></section>
+
+<section id="t-rep" class="hide"><div class="card"><h2>Parent report</h2>
+ <label>Choose student</label><select id="sid"></select>
+ <button class="p" id="dl">Download report</button><button class="s" id="pr">Print / Save as PDF</button>
+ <p class="note">The downloaded file opens on any phone and can be sent by WhatsApp or email. Send it only to that child’s own parent or guardian.</p></div>
+ <div id="rep"></div></section>
+
+<section id="t-data" class="hide"><div class="card"><h2>Your data</h2>
+ <p class="note">Saved only in this browser on this device. Clearing browser data or switching phones removes it, so export a backup regularly.</p>
+ <button class="p" id="exp">Export backup (CSV)</button>
+ <label>Import CSV (same columns as export)</label><input type="file" id="imp" accept=".csv,text/csv">
+ <button class="s" id="demo">Load sample data</button><button class="s" id="clr">Delete everything</button>
+ <p id="dmsg" class="note"></p></div>
+ <div class="card"><h3>About these results</h3><p class="note">Patterns show association, not proof of cause. Results are only meaningful with enough sessions (aim for 30 or more). Ratings like engagement are your own judgement, so keep your rules consistent.</p></div></section>
+</main>
+<script>
+"use strict";
+const KEY="slt_sessions_v1";
+const COLS=["student_id","grade","session_no","subject","topic_difficulty","explanation_style","feedback_type","confidence_before","questions_asked","practice_minutes","mistakes_made","mistakes_self_identified","pre_quiz_score","post_quiz_score","engagement_score"];
+let D=[],mem=null;
+function load(){try{const s=localStorage.getItem(KEY);D=s?JSON.parse(s):[]}catch(e){D=mem||[]}}
+function save(){mem=D;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){msg("Could not save on this device. Export a backup.",1)}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(t,w){const m=$("msg");m.textContent=t;m.className=w?"warn":"ok";setTimeout(()=>m.textContent="",3500)}
+
+/* ---------- stats ---------- */
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+function pearson(x,y){const mx=mean(x),my=mean(y);let n=0,a=0,b=0;for(let i=0;i<x.length;i++){n+=(x[i]-mx)*(y[i]-my);a+=(x[i]-mx)**2;b+=(y[i]-my)**2}return n/Math.sqrt(a*b)}
+function ranks(a){const idx=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const rk=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=rk;i=j+1}return r}
+const spearman=(x,y)=>pearson(ranks(x),ranks(y));
+function cohen(a,b){const na=a.length,nb=b.length,p=Math.sqrt(((na-1)*sd(a)**2+(nb-1)*sd(b)**2)/(na+nb-2));return(mean(a)-mean(b))/p}
+const imp=s=>s.post_quiz_score-s.pre_quiz_score;
+const catchRate=s=>s.mistakes_made>0?s.mistakes_self_identified/s.mistakes_made:null;
+const label=r=>{const a=Math.abs(r);return a<.1?"very weak":a<.3?"weak":a<.5?"moderate":"strong"};
+const dlabel=d=>{const a=Math.abs(d);return a<.2?"negligible":a<.5?"small":a<.8?"medium":"large"};
+
+/* ---------- navigation ---------- */
+const TABS=[["add","Add"],["list","Sessions"],["ins","Insights"],["rep","Reports"],["data","Data"]];
+$("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
+$("nav").onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
+function show(t){TABS.forEach(x=>$("t-"+x[0]).classList.toggle("hide",x[0]!==t));[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="list")renderList();if(t==="ins")renderIns();if(t==="rep")fillStudents()}
+
+/* ---------- add session ---------- */
+$("save").onclick=()=>{
+ const id=$("f_id").value.trim().toUpperCase();if(!id){msg("Enter a student ID.",1);return}
+ const n=k=>parseFloat($(k).value);
+ const mm=n("f_mm"),ms=n("f_ms");if(ms>mm){msg("Spotted mistakes cannot exceed mistakes made.",1);return}
+ const vals=[n("f_dif"),n("f_conf"),n("f_q"),n("f_pm"),mm,ms,n("f_pre"),n("f_post"),n("f_eng")];
+ if(vals.some(v=>isNaN(v))){msg("Please fill every number field.",1);return}
+ const no=D.filter(s=>s.student_id===id).length+1;
+ D.push({student_id:id,grade:n("f_grade"),session_no:no,subject:$("f_sub").value.trim()||"General",topic_difficulty:n("f_dif"),explanation_style:$("f_sty").value,feedback_type:$("f_fb").value,confidence_before:n("f_conf"),questions_asked:n("f_q"),practice_minutes:n("f_pm"),mistakes_made:mm,mistakes_self_identified:ms,pre_quiz_score:n("f_pre"),post_quiz_score:n("f_post"),engagement_score:n("f_eng")});
+ save();msg(`Saved session ${no} for ${id}.`);
+};
+
+/* ---------- list ---------- */
+function renderList(){
+ $("count").textContent=`${D.length} sessions · ${new Set(D.map(s=>s.student_id)).size} students`;
+ const rows=D.map((s,i)=>`<tr><td>${esc(s.student_id)}</td><td>${s.session_no}</td><td>${esc(s.subject)}</td><td>${s.pre_quiz_score}→${s.post_quiz_score}</td><td>${s.explanation_style==="chunked"?"steps":"whole"}</td><td><button class="s" data-del="${i}" style="margin:0;padding:3px 8px">✕</button></td></tr>`).join("");
+ $("tbl").innerHTML="<tr><th>ID</th><th>#</th><th>Subject</th><th>Quiz</th><th>Style</th><th></th></tr>"+rows;
+}
+$("tbl").onclick=e=>{const i=e.target.dataset.del;if(i!==undefined&&confirm("Delete this session?")){D.splice(+i,1);save();renderList()}};
+
+/* ---------- insights ---------- */
+function bars(items,max,fmt){return items.map((it,i)=>`<div class="row"><span>${it[0]}</span><div class="bar ${i?"g2":""}" style="width:${Math.max(2,it[1]/max*100)*.6}%"></div><b>${fmt(it[1])}</b></div>`).join("")}
+function verdictGroup(a,b,d){if(a.length<8||b.length<8)return["Need more data (8+ sessions in each group)",1];return Math.abs(d)>=.5?["Clear difference","ok"]:Math.abs(d)>=.2?["Small difference","ok"]:["No meaningful difference",1]}
+function verdictCorr(r,n){if(n<20)return["Need more data (20+ sessions)",1];return Math.abs(r)>=.3?["Clear pattern","ok"]:Math.abs(r)>=.15?["Possible weak pattern","ok"]:["No clear pattern",1]}
+function renderIns(){
+ if(D.length<6){$("ins").innerHTML=`<div class="card"><h2>Insights</h2><p>Add at least 6 sessions to see patterns. You can also load sample data from the Data tab to explore.</p></div>`;return}
+ const ch=D.filter(s=>s.explanation_style==="chunked").map(imp),wh=D.filter(s=>s.explanation_style==="whole").map(imp);
+ const im=D.filter(s=>s.feedback_type==="immediate"&&s.mistakes_made>0).map(catchRate),de=D.filter(s=>s.feedback_type==="delayed"&&s.mistakes_made>0).map(catchRate);
+ let h="";const card=(t,body,v)=>h+=`<div class="card"><h2>${t}</h2>${body}<p class="${v[1]===1?"warn":"ok"}">${v[0]}</p></div>`;
+ if(ch.length>1&&wh.length>1){const d=cohen(ch,wh);card("1. Does breaking a concept into smaller steps help?",bars([["Small steps",mean(ch)],["All at once",mean(wh)]],Math.max(mean(ch),mean(wh),1),v=>v.toFixed(1)+" pts")+`<p class="note">Average quiz improvement. Difference ${(mean(ch)-mean(wh)).toFixed(1)} points (${dlabel(d)} effect).</p>`,verdictGroup(ch,wh,d))}
+ else card("1. Smaller steps vs all at once",`<p class="note">Record sessions using both styles to compare them.</p>`,["Need both styles",1]);
+ const rq=spearman(D.map(s=>s.confidence_before),D.map(s=>s.questions_asked));
+ card("2. Are confident students more willing to ask questions?",`<p>Link between confidence and questions: <b>${rq.toFixed(2)}</b> (${label(rq)} ${rq>=0?"positive":"negative"}).</p><p class="note">Closer to +1 means more confident students ask more. Quiet students may simply be unsure, so invite questions gently.</p>`,verdictCorr(rq,D.length));
+ const px=D.map(s=>s.practice_minutes),py=D.map(imp),rp=pearson(px,py),slope=rp*sd(py)/sd(px);
+ card("3. How does practice relate to improvement?",`<p>Practice and score improvement: <b>${rp.toFixed(2)}</b> (${label(rp)}). About <b>${(slope*10).toFixed(1)} points</b> per extra 10 minutes.</p><p class="note">Students who practise more may also be more motivated, so this does not prove practice alone causes the gain.</p>`,verdictCorr(rp,D.length));
+ if(im.length>1&&de.length>1){const d=cohen(im,de);card("4. Does immediate feedback help students spot mistakes?",bars([["Immediate",mean(im)*100],["Delayed",mean(de)*100]],100,v=>v.toFixed(0)+"%")+`<p class="note">Share of their own mistakes students noticed.</p>`,verdictGroup(im,de,d))}
+ else card("4. Immediate vs delayed feedback",`<p class="note">Record sessions with both feedback types to compare them.</p>`,["Need both types",1]);
+ $("ins").innerHTML=h+`<p class="note">Based on ${D.length} sessions. Verdicts are simple rules of thumb, not formal statistical tests.</p>`;
+}
+
+/* ---------- reports ---------- */
+function fillStudents(){const ids=[...new Set(D.map(s=>s.student_id))].sort();$("sid").innerHTML=ids.length?ids.map(i=>`<option>${esc(i)}</option>`).join(""):"<option value=''>No students yet</option>";renderRep()}
+$("sid").onchange=renderRep;
+function summ(a){const c=a.map(catchRate).filter(x=>x!==null);return{n:a.length,eng:mean(a.map(s=>s.engagement_score)),imp:mean(a.map(imp)),q:mean(a.map(s=>s.questions_asked)),pm:mean(a.map(s=>s.practice_minutes)),conf:mean(a.map(s=>s.confidence_before)),catch:c.length?mean(c):NaN}}
+function line(a){const W=520,H=210,p=34,n=a.length,x=i=>n>1?p+i*(W-2*p)/(n-1):W/2,y=v=>H-p-(v/100)*(H-2*p);
+ const path=k=>a.map((s,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(s[k]).toFixed(1)).join("");
+ const dots=(k,c)=>a.map((s,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(s[k]).toFixed(1)}" r="4" fill="${c}"/>`).join("");
+ const grid=[0,50,100].map(v=>`<line x1="${p}" x2="${W-p}" y1="${y(v)}" y2="${y(v)}" stroke="#d9e2ec"/><text x="4" y="${y(v)+4}" font-size="11" fill="#6b7885">${v}</text>`).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Quiz scores across sessions">${grid}<path d="${path("pre_quiz_score")}" fill="none" stroke="#8d99ae" stroke-width="2"/><path d="${path("post_quiz_score")}" fill="none" stroke="#2a9d8f" stroke-width="3"/>${dots("pre_quiz_score","#8d99ae")}${dots("post_quiz_score","#2a9d8f")}<text x="${W-p}" y="14" text-anchor="end" font-size="12" fill="#2a9d8f">● After</text><text x="${W-p-60}" y="14" text-anchor="end" font-size="12" fill="#8d99ae">● Before</text></svg>`}
+function notes(a,me,cl){const g=[],w=[];
+ if(me.imp>=cl.imp+1)g.push(`Learns well in sessions: scores rise by about ${me.imp.toFixed(0)} points per session, above the group average.`);else if(me.imp<cl.imp-1)w.push("Score gains per session are a little below the group average. This is a cue to adjust how we teach, not a judgement of ability.");
+ const c=a.filter(s=>s.explanation_style==="chunked").map(imp),o=a.filter(s=>s.explanation_style==="whole").map(imp);
+ if(c.length>=2&&o.length>=2&&mean(c)-mean(o)>=3)g.push(`Does noticeably better when ideas are broken into small steps (+${(mean(c)-mean(o)).toFixed(0)} points). We will keep teaching new topics this way.`);
+ if(me.q<cl.q-.8)w.push("Asks fewer questions than most. At home, try “what part felt confusing?” rather than “did you understand?”.");else if(me.q>cl.q+.8)g.push("Asks plenty of questions, a strong sign of active engagement.");
+ if(me.pm<cl.pm-5)w.push(`Practice time (${me.pm.toFixed(0)} min) is below average. Short, regular practice, 15–20 minutes most days, works better than long, rare sessions.`);else if(me.pm>cl.pm+5)g.push("Puts in strong practice time, and it shows.");
+ if(!isNaN(me.catch)){if(me.catch<.5)w.push("Often misses their own mistakes. Ask them to “check one answer like a teacher” before showing it to you.");else if(me.catch>=.7)g.push("Good at spotting their own mistakes, a skill that builds independence.")}
+ if(me.conf<2.6)w.push("Confidence is on the lower side. Celebrate effort and small wins, and let them try before you help.");
+ if(a.length>=4){const e=a.map(s=>s.engagement_score),f=mean(e.slice(0,3)),l=mean(e.slice(-3));if(l-f>=.7)g.push("Engagement has been rising over recent sessions.");else if(f-l>=.7)w.push("Engagement has dipped recently. Worth a chat about what feels hard or boring right now.")}
+ if(!g.length)g.push("Attends regularly and is building a base to grow from.");if(!w.length)w.push("No major concerns. Keep up the current routine.");
+ return[g.slice(0,4),w.slice(0,4)]}
+function reportHTML(id){
+ const a=D.filter(s=>s.student_id===id).sort((p,q)=>p.session_no-q.session_no);if(!a.length)return"";
+ const me=summ(a),cl=summ(D),[g,w]=notes(a,me,cl);
+ const k=(t,v,n)=>`<div class="k"><small>${t}</small><b>${v}</b><small>${n}</small></div>`;
+ const li=x=>x.map(t=>`<li>${esc(t)}</li>`).join("");
+ return `<div class="card" style="background:#fff;color:#1b2733;--navy:#1f3a5f;--mut:#6b7885;--bg:#f4f8fb;--line:#d9e2ec"><h2 style="font-size:1.4rem;color:#1f3a5f">Learning Progress Report</h2><div class="note">Student <b>${esc(id)}</b> · ${a.length} sessions analysed</div>
+ <div class="cards">${k("AVG. IMPROVEMENT",(me.imp>=0?"+":"")+me.imp.toFixed(1)+" pts","group: "+cl.imp.toFixed(1))}${k("ENGAGEMENT",me.eng.toFixed(1)+" / 10","group: "+cl.eng.toFixed(1))}${k("QUESTIONS / SESSION",me.q.toFixed(1),"group: "+cl.q.toFixed(1))}${k("PRACTICE",me.pm.toFixed(0)+" min","group: "+cl.pm.toFixed(0)+" min")}</div>
+ <h3 style="color:#1f3a5f">Quiz scores across sessions</h3>${line(a)}
+ <h3 style="color:#1f3a5f;margin-top:10px">What is going well</h3><ul>${li(g)}</ul><h3 style="color:#1f3a5f">Where we can help more</h3><ul>${li(w)}</ul>
+ <p class="note">These observations describe patterns in tutoring sessions to guide support, not to label a child. Scores vary day to day, and a few sessions is a small sample.</p></div>`}
+function renderRep(){const id=$("sid").value;$("rep").innerHTML=id?reportHTML(id):""}
+const STYLE=`body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;background:#fff;color:#1b2733}h2{margin:0 0 6px}h3{margin:12px 0 4px}.note{font-size:.82rem;color:#6b7885}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.k{border:1px solid #d9e2ec;border-radius:10px;padding:8px 10px;background:#f4f8fb}.k b{display:block;font-size:1.3rem;color:#1f3a5f}.k small{color:#6b7885}.card{border:0}`;
+async function saveFile(name,data){
+ let d=null;try{d=await claude.use("downloads")}catch(e){}
+ if(d){try{await d.save({filename:name,data});return}catch(e){if(e&&e.code==="declined")return}}
+ const u=URL.createObjectURL(new Blob([data]));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+$("dl").onclick=()=>{const id=$("sid").value;if(!id)return;saveFile(`${id}_learning_report.html`,`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning report ${esc(id)}</title><style>${STYLE}</style></head><body>${reportHTML(id)}</body></html>`)};
+$("pr").onclick=()=>{try{window.print()}catch(e){alert("Printing is not available here. Use Download report, then print the file.")}};
+
+/* ---------- data tab ---------- */
+const csvq=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$("exp").onclick=()=>{if(!D.length){$("dmsg").textContent="Nothing to export yet.";return}saveFile("learning_sessions_backup.csv",[COLS.join(",")].concat(D.map(s=>COLS.map(c=>csvq(s[c])).join(","))).join("\n"))};
+function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.length>1||r[0]!=="")rows.push(r);r=[]}else f+=c}if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+$("imp").onchange=async e=>{const file=e.target.files[0];if(!file)return;const rows=parseCSV(await file.text()),h=rows.shift().map(x=>x.trim());
+ const miss=COLS.filter(c=>!h.includes(c));if(miss.length){$("dmsg").textContent="Missing columns: "+miss.join(", ");return}
+ const num=new Set(["grade","session_no","topic_difficulty","confidence_before","questions_asked","practice_minutes","mistakes_made","mistakes_self_identified","pre_quiz_score","post_quiz_score","engagement_score"]);let add=0;
+ rows.forEach(r=>{const o={};h.forEach((c,i)=>o[c]=num.has(c)?parseFloat(r[i]):(r[i]||"").trim());if(o.student_id&&!COLS.some(c=>num.has(c)&&isNaN(o[c]))){D.push(o);add++}});
+ save();$("dmsg").textContent=`Imported ${add} sessions.`;e.target.value=""};
+$("demo").onclick=()=>{if(D.length&&!confirm("Add sample sessions to your existing data?"))return;let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+ for(let i=1;i<=12;i++){const id="DEMO"+String(i).padStart(2,"0"),ab=cl(45+r()*25,20,90),bc=2+r()*2;for(let n=1;n<=6;n++){const dif=1+Math.floor(r()*5),sty=r()<.5?"chunked":"whole",fb=r()<.5?"immediate":"delayed",conf=cl(bc+n*.1+(r()-.5),1,5),pm=Math.round(cl(15+r()*40,5,70)),mm=Math.round(cl(1+dif*.8+r()*2,0,10)),ms=Math.round(mm*(fb==="immediate"?.75:.5)*(.8+r()*.4)),pre=Math.round(cl(ab-3*(dif-3)+(r()-.5)*10,5,95)),gain=6+(sty==="chunked"?5:0)+pm*.13-2*(dif-3)+(r()-.5)*8;
+  D.push({student_id:id,grade:6+(i%5),session_no:n,subject:["Maths","Science","English"][n%3],topic_difficulty:dif,explanation_style:sty,feedback_type:fb,confidence_before:+conf.toFixed(1),questions_asked:Math.round(cl(conf*1.3-1+(r()-.5)*2,0,8)),practice_minutes:pm,mistakes_made:mm,mistakes_self_identified:Math.min(ms,mm),pre_quiz_score:pre,post_quiz_score:Math.round(cl(pre+gain,0,100)),engagement_score:+cl(4+(conf-3)*.8+(sty==="chunked"?.8:0)+(r()-.5)*2,1,10).toFixed(1)})}}
+ save();$("dmsg").textContent="Added 72 sample sessions (IDs start with DEMO). They are simulated, not real students."};
+$("clr").onclick=()=>{if(confirm("Delete ALL sessions from this device? This cannot be undone.")){D=[];save();$("dmsg").textContent="All data deleted."}};
+
+load();show("add");
+</script>
+</body>
+</html>
