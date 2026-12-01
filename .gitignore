@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# PRIVACY: never commit real student data or reports about real children
+data/real_*.csv
+data/private/
+outputs/parent_reports/
