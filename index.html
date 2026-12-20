@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Student Learning Tracker</title>
 <style>
-:root{--bg:#f4f8fb;--card:#fff;--ink:#1b2733;--mut:#6b7885;--navy:#1f3a5f;--teal:#2a9d8f;--org:#e76f51;--line:#d9e2ec;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171f;--card:#18222d;--ink:#e6edf3;--mut:#93a1b0;--navy:#8fb4e3;--teal:#46c2b3;--line:#2a3846;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10171f;--card:#18222d;--ink:#e6edf3;--mut:#93a1b0;--navy:#8fb4e3;--teal:#46c2b3;--line:#2a3846;color-scheme:dark}
+:root{--bg:#fff0f5;--card:#fff;--ink:#1b2733;--mut:#6b7885;--navy:#9c1f55;--teal:#d6336c;--org:#e76f51;--line:#f3d1de;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1218;--card:#2a1a23;--ink:#f7e9ef;--mut:#c9a3b4;--navy:#f4a6c6;--teal:#f06595;--line:#4a2c3b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1218;--card:#2a1a23;--ink:#f7e9ef;--mut:#c9a3b4;--navy:#f4a6c6;--teal:#f06595;--line:#4a2c3b;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--navy);color:#fff;padding:14px 16px}header h1{margin:0;font-size:1.15rem}header p{margin:2px 0 0;font-size:.82rem;opacity:.85}
+header{background:linear-gradient(135deg,#d6336c,#9c1f55);color:#fff;padding:14px 16px}header h1{margin:0;font-size:1.15rem}header p{margin:2px 0 0;font-size:.82rem;opacity:.85}
 nav{display:flex;gap:4px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 nav button{flex:0 0 auto;border:0;background:none;color:var(--mut);font:inherit;font-size:.9rem;padding:8px 12px;border-radius:20px;cursor:pointer}
 nav button.on{background:var(--teal);color:#fff;font-weight:600}
@@ -37,11 +37,11 @@ table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{padding:6px 4px
 <main>
 <section id="t-add">
  <div class="card"><h2>Add a session</h2>
- <p class="note">Use anonymous IDs like S001, never real names.</p>
+ <p class="note">Names are saved only on this device. Keep your phone locked, and share reports only with each child’s own parent or guardian.</p>
  <div class="g">
-  <div><label>Student ID</label><input id="f_id" placeholder="S001" autocapitalize="characters"></div>
+  <div><label>Student name</label><input id="f_id" placeholder="e.g. Ananya Rao" autocapitalize="words" list="names"><datalist id="names"></datalist></div>
   <div><label>Grade</label><input id="f_grade" type="number" min="1" max="12" value="8"></div>
-  <div><label>Subject</label><input id="f_sub" placeholder="Maths"></div>
+  <div><label>Subject</label><input id="f_sub" placeholder="Maths" list="subs"><datalist id="subs"><option value="Maths"><option value="Science"><option value="English"><option value="Social Science"><option value="Hindi"><option value="Computer Science"></datalist></div><div><label>Chapter / topic</label><input id="f_chap" placeholder="e.g. Fractions" list="chaps"><datalist id="chaps"></datalist></div>
   <div><label>Topic difficulty (1–5)</label><input id="f_dif" type="number" min="1" max="5" value="3"></div>
   <div><label>Explanation style</label><select id="f_sty"><option value="chunked">Small steps</option><option value="whole">All at once</option></select></div>
   <div><label>Feedback</label><select id="f_fb"><option value="immediate">Immediate</option><option value="delayed">Delayed</option></select></div>
@@ -52,7 +52,7 @@ table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{padding:6px 4px
   <div><label>Mistakes student spotted</label><input id="f_ms" type="number" min="0" value="1"></div>
   <div><label>Engagement (1–10)</label><input id="f_eng" type="number" min="1" max="10" step="0.5" value="6"></div>
   <div><label>Quiz score before (0–100)</label><input id="f_pre" type="number" min="0" max="100" value="50"></div>
-  <div><label>Quiz score after (0–100)</label><input id="f_post" type="number" min="0" max="100" value="65"></div>
+  <div><label>Quiz score after (0–100)</label><input id="f_post" type="number" min="0" max="100" value="65"></div><div><label>Test name (optional)</label><input id="f_tn" placeholder="Unit test 1"></div><div><label>Test marks (optional)</label><input id="f_tm" type="number" min="0" step="0.5" placeholder="e.g. 18"></div><div><label>Test out of</label><input id="f_tt" type="number" min="1" value="25"></div>
  </div>
  <button class="p" id="save">Save session</button><span id="msg" class="note"></span></div>
 </section>
@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{padding:6px 4px
  <div id="rep"></div></section>
 
 <section id="t-data" class="hide"><div class="card"><h2>Your data</h2>
- <p class="note">Saved only in this browser on this device. Clearing browser data or switching phones removes it, so export a backup regularly.</p>
+ <p class="note">Saved only in this browser on this device. Clearing browser data or switching phones removes it, so export a backup regularly. Backups contain children’s names, so store them privately and never put them on GitHub.</p>
  <button class="p" id="exp">Export backup (CSV)</button>
  <label>Import CSV (same columns as export)</label><input type="file" id="imp" accept=".csv,text/csv">
  <button class="s" id="demo">Load sample data</button><button class="s" id="clr">Delete everything</button>
@@ -78,7 +78,8 @@ table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{padding:6px 4px
 <script>
 "use strict";
 const KEY="slt_sessions_v1";
-const COLS=["student_id","grade","session_no","subject","topic_difficulty","explanation_style","feedback_type","confidence_before","questions_asked","practice_minutes","mistakes_made","mistakes_self_identified","pre_quiz_score","post_quiz_score","engagement_score"];
+const COLS=["student_id","grade","session_no","subject","topic_difficulty","explanation_style","feedback_type","confidence_before","questions_asked","practice_minutes","mistakes_made","mistakes_self_identified","pre_quiz_score","post_quiz_score","engagement_score","chapter","test_name","test_marks","test_total"];
+const OPT=["chapter","test_name","test_marks","test_total"];
 let D=[],mem=null;
 function load(){try{const s=localStorage.getItem(KEY);D=s?JSON.parse(s):[]}catch(e){D=mem||[]}}
 function save(){mem=D;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){msg("Could not save on this device. Export a backup.",1)}}
@@ -102,25 +103,26 @@ const dlabel=d=>{const a=Math.abs(d);return a<.2?"negligible":a<.5?"small":a<.8?
 const TABS=[["add","Add"],["list","Sessions"],["ins","Insights"],["rep","Reports"],["data","Data"]];
 $("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
 $("nav").onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
-function show(t){TABS.forEach(x=>$("t-"+x[0]).classList.toggle("hide",x[0]!==t));[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="list")renderList();if(t==="ins")renderIns();if(t==="rep")fillStudents()}
+function fillLists(){const u=k=>[...new Set(D.map(s=>s[k]).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");$("names").innerHTML=u("student_id");$("chaps").innerHTML=u("chapter")}
+function show(t){if(t==="add")fillLists();TABS.forEach(x=>$("t-"+x[0]).classList.toggle("hide",x[0]!==t));[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="list")renderList();if(t==="ins")renderIns();if(t==="rep")fillStudents()}
 
 /* ---------- add session ---------- */
 $("save").onclick=()=>{
- const id=$("f_id").value.trim().toUpperCase();if(!id){msg("Enter a student ID.",1);return}
+ let id=$("f_id").value.trim().replace(/\s+/g," ");if(!id){msg("Enter the student’s name.",1);return}const ex=D.find(s=>s.student_id.toLowerCase()===id.toLowerCase());if(ex)id=ex.student_id;
  const n=k=>parseFloat($(k).value);
- const mm=n("f_mm"),ms=n("f_ms");if(ms>mm){msg("Spotted mistakes cannot exceed mistakes made.",1);return}
+ const mm=n("f_mm"),ms=n("f_ms");if(ms>mm){msg("Spotted mistakes cannot exceed mistakes made.",1);return}const tmv=$("f_tm").value.trim(),tt=parseFloat($("f_tt").value)||100,tm=tmv===""?null:parseFloat(tmv);if(tm!==null&&(isNaN(tm)||tm<0||tm>tt)){msg("Test marks must be between 0 and the total.",1);return}
  const vals=[n("f_dif"),n("f_conf"),n("f_q"),n("f_pm"),mm,ms,n("f_pre"),n("f_post"),n("f_eng")];
  if(vals.some(v=>isNaN(v))){msg("Please fill every number field.",1);return}
  const no=D.filter(s=>s.student_id===id).length+1;
- D.push({student_id:id,grade:n("f_grade"),session_no:no,subject:$("f_sub").value.trim()||"General",topic_difficulty:n("f_dif"),explanation_style:$("f_sty").value,feedback_type:$("f_fb").value,confidence_before:n("f_conf"),questions_asked:n("f_q"),practice_minutes:n("f_pm"),mistakes_made:mm,mistakes_self_identified:ms,pre_quiz_score:n("f_pre"),post_quiz_score:n("f_post"),engagement_score:n("f_eng")});
- save();msg(`Saved session ${no} for ${id}.`);
+ D.push({student_id:id,grade:n("f_grade"),session_no:no,subject:$("f_sub").value.trim()||"General",topic_difficulty:n("f_dif"),explanation_style:$("f_sty").value,feedback_type:$("f_fb").value,confidence_before:n("f_conf"),questions_asked:n("f_q"),practice_minutes:n("f_pm"),mistakes_made:mm,mistakes_self_identified:ms,pre_quiz_score:n("f_pre"),post_quiz_score:n("f_post"),engagement_score:n("f_eng"),chapter:$("f_chap").value.trim(),test_name:$("f_tn").value.trim(),test_marks:tm,test_total:tt});
+ save();fillLists();msg(`Saved session ${no} for ${id}.`);
 };
 
 /* ---------- list ---------- */
 function renderList(){
  $("count").textContent=`${D.length} sessions · ${new Set(D.map(s=>s.student_id)).size} students`;
- const rows=D.map((s,i)=>`<tr><td>${esc(s.student_id)}</td><td>${s.session_no}</td><td>${esc(s.subject)}</td><td>${s.pre_quiz_score}→${s.post_quiz_score}</td><td>${s.explanation_style==="chunked"?"steps":"whole"}</td><td><button class="s" data-del="${i}" style="margin:0;padding:3px 8px">✕</button></td></tr>`).join("");
- $("tbl").innerHTML="<tr><th>ID</th><th>#</th><th>Subject</th><th>Quiz</th><th>Style</th><th></th></tr>"+rows;
+ const rows=D.map((s,i)=>`<tr><td>${esc(s.student_id)}</td><td>${s.session_no}</td><td>${esc(s.subject)}${s.chapter?"<br><small>"+esc(s.chapter)+"</small>":""}</td><td>${s.pre_quiz_score}→${s.post_quiz_score}${s.test_marks!=null&&s.test_marks!==""?"<br><small>Test "+s.test_marks+"/"+s.test_total+"</small>":""}</td><td>${s.explanation_style==="chunked"?"steps":"whole"}</td><td><button class="s" data-del="${i}" style="margin:0;padding:3px 8px">✕</button></td></tr>`).join("");
+ $("tbl").innerHTML="<tr><th>Name</th><th>#</th><th>Subject</th><th>Quiz</th><th>Style</th><th></th></tr>"+rows;
 }
 $("tbl").onclick=e=>{const i=e.target.dataset.del;if(i!==undefined&&confirm("Delete this session?")){D.splice(+i,1);save();renderList()}};
 
@@ -141,6 +143,10 @@ function renderIns(){
  card("3. How does practice relate to improvement?",`<p>Practice and score improvement: <b>${rp.toFixed(2)}</b> (${label(rp)}). About <b>${(slope*10).toFixed(1)} points</b> per extra 10 minutes.</p><p class="note">Students who practise more may also be more motivated, so this does not prove practice alone causes the gain.</p>`,verdictCorr(rp,D.length));
  if(im.length>1&&de.length>1){const d=cohen(im,de);card("4. Does immediate feedback help students spot mistakes?",bars([["Immediate",mean(im)*100],["Delayed",mean(de)*100]],100,v=>v.toFixed(0)+"%")+`<p class="note">Share of their own mistakes students noticed.</p>`,verdictGroup(im,de,d))}
  else card("4. Immediate vs delayed feedback",`<p class="note">Record sessions with both feedback types to compare them.</p>`,["Need both types",1]);
+ const T=D.filter(s=>s.test_marks!=null&&s.test_marks!==""&&s.test_total>0);
+ if(T.length){const grp=k=>{const m={};T.forEach(s=>{const key=(s[k]||"").trim();if(!key)return;(m[key]=m[key]||[]).push(s.test_marks/s.test_total*100)});return Object.entries(m).map(([n,a])=>[esc(n),mean(a)]).sort((a,b)=>a[1]-b[1])};
+  const bs=grp("subject"),bc=grp("chapter");
+  h+=`<div class="card"><h2>5. Test marks by subject and chapter</h2>${bs.length?"<h3>Subjects</h3>"+bars(bs,100,v=>v.toFixed(0)+"%"):""}${bc.length?"<h3 style='margin-top:8px'>Chapters (lowest first)</h3>"+bars(bc.slice(0,6),100,v=>v.toFixed(0)+"%"):""}<p class="note">Average test percentage. Chapters at the top of a list may need revision.</p></div>`}
  $("ins").innerHTML=h+`<p class="note">Based on ${D.length} sessions. Verdicts are simple rules of thumb, not formal statistical tests.</p>`;
 }
 
@@ -151,8 +157,8 @@ function summ(a){const c=a.map(catchRate).filter(x=>x!==null);return{n:a.length,
 function line(a){const W=520,H=210,p=34,n=a.length,x=i=>n>1?p+i*(W-2*p)/(n-1):W/2,y=v=>H-p-(v/100)*(H-2*p);
  const path=k=>a.map((s,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(s[k]).toFixed(1)).join("");
  const dots=(k,c)=>a.map((s,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(s[k]).toFixed(1)}" r="4" fill="${c}"/>`).join("");
- const grid=[0,50,100].map(v=>`<line x1="${p}" x2="${W-p}" y1="${y(v)}" y2="${y(v)}" stroke="#d9e2ec"/><text x="4" y="${y(v)+4}" font-size="11" fill="#6b7885">${v}</text>`).join("");
- return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Quiz scores across sessions">${grid}<path d="${path("pre_quiz_score")}" fill="none" stroke="#8d99ae" stroke-width="2"/><path d="${path("post_quiz_score")}" fill="none" stroke="#2a9d8f" stroke-width="3"/>${dots("pre_quiz_score","#8d99ae")}${dots("post_quiz_score","#2a9d8f")}<text x="${W-p}" y="14" text-anchor="end" font-size="12" fill="#2a9d8f">● After</text><text x="${W-p-60}" y="14" text-anchor="end" font-size="12" fill="#8d99ae">● Before</text></svg>`}
+ const grid=[0,50,100].map(v=>`<line x1="${p}" x2="${W-p}" y1="${y(v)}" y2="${y(v)}" stroke="#f3d1de"/><text x="4" y="${y(v)+4}" font-size="11" fill="#6b7885">${v}</text>`).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Quiz scores across sessions">${grid}<path d="${path("pre_quiz_score")}" fill="none" stroke="#8d99ae" stroke-width="2"/><path d="${path("post_quiz_score")}" fill="none" stroke="#d6336c" stroke-width="3"/>${dots("pre_quiz_score","#8d99ae")}${dots("post_quiz_score","#d6336c")}<text x="${W-p}" y="14" text-anchor="end" font-size="12" fill="#d6336c">● After</text><text x="${W-p-60}" y="14" text-anchor="end" font-size="12" fill="#8d99ae">● Before</text></svg>`}
 function notes(a,me,cl){const g=[],w=[];
  if(me.imp>=cl.imp+1)g.push(`Learns well in sessions: scores rise by about ${me.imp.toFixed(0)} points per session, above the group average.`);else if(me.imp<cl.imp-1)w.push("Score gains per session are a little below the group average. This is a cue to adjust how we teach, not a judgement of ability.");
  const c=a.filter(s=>s.explanation_style==="chunked").map(imp),o=a.filter(s=>s.explanation_style==="whole").map(imp);
@@ -169,13 +175,16 @@ function reportHTML(id){
  const me=summ(a),cl=summ(D),[g,w]=notes(a,me,cl);
  const k=(t,v,n)=>`<div class="k"><small>${t}</small><b>${v}</b><small>${n}</small></div>`;
  const li=x=>x.map(t=>`<li>${esc(t)}</li>`).join("");
- return `<div class="card" style="background:#fff;color:#1b2733;--navy:#1f3a5f;--mut:#6b7885;--bg:#f4f8fb;--line:#d9e2ec"><h2 style="font-size:1.4rem;color:#1f3a5f">Learning Progress Report</h2><div class="note">Student <b>${esc(id)}</b> · ${a.length} sessions analysed</div>
+ const chs=[...new Set(a.map(s=>s.chapter).filter(Boolean))];
+ const tests=a.filter(s=>s.test_marks!=null&&s.test_marks!==""&&s.test_total>0);
+ const tt=tests.length?`<h3 style="color:#9c1f55;margin-top:10px">Test marks</h3><table><tr><th>Session</th><th>Subject / chapter</th><th>Marks</th></tr>${tests.slice(-8).map(s=>`<tr><td>${s.session_no}</td><td>${esc(s.subject)}${s.chapter?" – "+esc(s.chapter):""}${s.test_name?" ("+esc(s.test_name)+")":""}</td><td>${s.test_marks}/${s.test_total} (${Math.round(s.test_marks/s.test_total*100)}%)</td></tr>`).join("")}</table>`:"";
+ return `<div class="card" style="background:#fff;color:#1b2733;--navy:#9c1f55;--mut:#6b7885;--bg:#fff0f5;--line:#f3d1de"><h2 style="font-size:1.4rem;color:#9c1f55">Learning Progress Report</h2><div class="note">Student <b>${esc(id)}</b> · ${a.length} sessions analysed</div>
  <div class="cards">${k("AVG. IMPROVEMENT",(me.imp>=0?"+":"")+me.imp.toFixed(1)+" pts","group: "+cl.imp.toFixed(1))}${k("ENGAGEMENT",me.eng.toFixed(1)+" / 10","group: "+cl.eng.toFixed(1))}${k("QUESTIONS / SESSION",me.q.toFixed(1),"group: "+cl.q.toFixed(1))}${k("PRACTICE",me.pm.toFixed(0)+" min","group: "+cl.pm.toFixed(0)+" min")}</div>
- <h3 style="color:#1f3a5f">Quiz scores across sessions</h3>${line(a)}
- <h3 style="color:#1f3a5f;margin-top:10px">What is going well</h3><ul>${li(g)}</ul><h3 style="color:#1f3a5f">Where we can help more</h3><ul>${li(w)}</ul>
+ ${chs.length?`<p class="note">Chapters covered: ${chs.map(esc).join(", ")}</p>`:""}<h3 style="color:#9c1f55">Quiz scores across sessions</h3>${line(a)}${tt}
+ <h3 style="color:#9c1f55;margin-top:10px">What is going well</h3><ul>${li(g)}</ul><h3 style="color:#9c1f55">Where we can help more</h3><ul>${li(w)}</ul>
  <p class="note">These observations describe patterns in tutoring sessions to guide support, not to label a child. Scores vary day to day, and a few sessions is a small sample.</p></div>`}
 function renderRep(){const id=$("sid").value;$("rep").innerHTML=id?reportHTML(id):""}
-const STYLE=`body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;background:#fff;color:#1b2733}h2{margin:0 0 6px}h3{margin:12px 0 4px}.note{font-size:.82rem;color:#6b7885}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.k{border:1px solid #d9e2ec;border-radius:10px;padding:8px 10px;background:#f4f8fb}.k b{display:block;font-size:1.3rem;color:#1f3a5f}.k small{color:#6b7885}.card{border:0}`;
+const STYLE=`body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;background:#fff;color:#1b2733}h2{margin:0 0 6px}h3{margin:12px 0 4px}.note{font-size:.82rem;color:#6b7885}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.k{border:1px solid #f3d1de;border-radius:10px;padding:8px 10px;background:#fff0f5}.k b{display:block;font-size:1.3rem;color:#9c1f55}.k small{color:#6b7885}.card{border:0}table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{padding:5px 4px;border-bottom:1px solid #f3d1de;text-align:left}`;
 async function saveFile(name,data){
  let d=null;try{d=await claude.use("downloads")}catch(e){}
  if(d){try{await d.save({filename:name,data});return}catch(e){if(e&&e.code==="declined")return}}
@@ -184,18 +193,18 @@ $("dl").onclick=()=>{const id=$("sid").value;if(!id)return;saveFile(`${id}_learn
 $("pr").onclick=()=>{try{window.print()}catch(e){alert("Printing is not available here. Use Download report, then print the file.")}};
 
 /* ---------- data tab ---------- */
-const csvq=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvq=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 $("exp").onclick=()=>{if(!D.length){$("dmsg").textContent="Nothing to export yet.";return}saveFile("learning_sessions_backup.csv",[COLS.join(",")].concat(D.map(s=>COLS.map(c=>csvq(s[c])).join(","))).join("\n"))};
 function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.length>1||r[0]!=="")rows.push(r);r=[]}else f+=c}if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
 $("imp").onchange=async e=>{const file=e.target.files[0];if(!file)return;const rows=parseCSV(await file.text()),h=rows.shift().map(x=>x.trim());
- const miss=COLS.filter(c=>!h.includes(c));if(miss.length){$("dmsg").textContent="Missing columns: "+miss.join(", ");return}
- const num=new Set(["grade","session_no","topic_difficulty","confidence_before","questions_asked","practice_minutes","mistakes_made","mistakes_self_identified","pre_quiz_score","post_quiz_score","engagement_score"]);let add=0;
- rows.forEach(r=>{const o={};h.forEach((c,i)=>o[c]=num.has(c)?parseFloat(r[i]):(r[i]||"").trim());if(o.student_id&&!COLS.some(c=>num.has(c)&&isNaN(o[c]))){D.push(o);add++}});
+ const miss=COLS.filter(c=>!OPT.includes(c)&&!h.includes(c));if(miss.length){$("dmsg").textContent="Missing columns: "+miss.join(", ");return}
+ const num=new Set(["grade","session_no","topic_difficulty","confidence_before","questions_asked","practice_minutes","mistakes_made","mistakes_self_identified","pre_quiz_score","post_quiz_score","engagement_score","test_marks","test_total"]);let add=0;
+ rows.forEach(r=>{const o={};h.forEach((c,i)=>{o[c]=num.has(c)?parseFloat(r[i]):(r[i]||"").trim();if(OPT.includes(c)&&num.has(c)&&isNaN(o[c]))o[c]=null});if(o.student_id&&!COLS.some(c=>num.has(c)&&!OPT.includes(c)&&isNaN(o[c]))){D.push(o);add++}});
  save();$("dmsg").textContent=`Imported ${add} sessions.`;e.target.value=""};
 $("demo").onclick=()=>{if(D.length&&!confirm("Add sample sessions to your existing data?"))return;let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
- for(let i=1;i<=12;i++){const id="DEMO"+String(i).padStart(2,"0"),ab=cl(45+r()*25,20,90),bc=2+r()*2;for(let n=1;n<=6;n++){const dif=1+Math.floor(r()*5),sty=r()<.5?"chunked":"whole",fb=r()<.5?"immediate":"delayed",conf=cl(bc+n*.1+(r()-.5),1,5),pm=Math.round(cl(15+r()*40,5,70)),mm=Math.round(cl(1+dif*.8+r()*2,0,10)),ms=Math.round(mm*(fb==="immediate"?.75:.5)*(.8+r()*.4)),pre=Math.round(cl(ab-3*(dif-3)+(r()-.5)*10,5,95)),gain=6+(sty==="chunked"?5:0)+pm*.13-2*(dif-3)+(r()-.5)*8;
-  D.push({student_id:id,grade:6+(i%5),session_no:n,subject:["Maths","Science","English"][n%3],topic_difficulty:dif,explanation_style:sty,feedback_type:fb,confidence_before:+conf.toFixed(1),questions_asked:Math.round(cl(conf*1.3-1+(r()-.5)*2,0,8)),practice_minutes:pm,mistakes_made:mm,mistakes_self_identified:Math.min(ms,mm),pre_quiz_score:pre,post_quiz_score:Math.round(cl(pre+gain,0,100)),engagement_score:+cl(4+(conf-3)*.8+(sty==="chunked"?.8:0)+(r()-.5)*2,1,10).toFixed(1)})}}
- save();$("dmsg").textContent="Added 72 sample sessions (IDs start with DEMO). They are simulated, not real students."};
+ for(let i=1;i<=12;i++){const id=["Ananya","Rohan","Meera","Arjun","Diya","Kabir","Isha","Vihaan","Sara","Aditya","Tara","Neel"][i-1]+" (demo)",ab=cl(45+r()*25,20,90),bc=2+r()*2;for(let n=1;n<=6;n++){const dif=1+Math.floor(r()*5),sty=r()<.5?"chunked":"whole",fb=r()<.5?"immediate":"delayed",conf=cl(bc+n*.1+(r()-.5),1,5),pm=Math.round(cl(15+r()*40,5,70)),mm=Math.round(cl(1+dif*.8+r()*2,0,10)),ms=Math.round(mm*(fb==="immediate"?.75:.5)*(.8+r()*.4)),pre=Math.round(cl(ab-3*(dif-3)+(r()-.5)*10,5,95)),gain=6+(sty==="chunked"?5:0)+pm*.13-2*(dif-3)+(r()-.5)*8;
+  D.push({student_id:id,grade:6+(i%5),session_no:n,subject:["Maths","Science","English"][n%3],chapter:["Fractions","Algebra","Cells","Grammar","Motion"][n%5],topic_difficulty:dif,explanation_style:sty,feedback_type:fb,confidence_before:+conf.toFixed(1),questions_asked:Math.round(cl(conf*1.3-1+(r()-.5)*2,0,8)),practice_minutes:pm,mistakes_made:mm,mistakes_self_identified:Math.min(ms,mm),pre_quiz_score:pre,post_quiz_score:Math.round(cl(pre+gain,0,100)),test_name:"Unit test",test_total:25,test_marks:Math.round(cl((pre+gain)/100*25+(r()-.5)*5,0,25)),engagement_score:+cl(4+(conf-3)*.8+(sty==="chunked"?.8:0)+(r()-.5)*2,1,10).toFixed(1)})}}
+ save();$("dmsg").textContent="Added 72 sample sessions (names end with “demo”). They are simulated, not real students."};
 $("clr").onclick=()=>{if(confirm("Delete ALL sessions from this device? This cannot be undone.")){D=[];save();$("dmsg").textContent="All data deleted."}};
 
 load();show("add");
