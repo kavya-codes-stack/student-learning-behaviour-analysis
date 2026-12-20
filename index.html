@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{padding:6px 4px
 
 <section id="t-list" class="hide"><div class="card"><h2>Saved sessions</h2><div id="count" class="note"></div><div class="sc"><table id="tbl"></table></div></div></section>
 
-<section id="t-ins" class="hide"><div id="ins"></div></section>
+<section id="t-ins" class="hide"><div class="card"><label style="margin-top:0">Show insights for</label><select id="isid"></select></div><div id="ins"></div></section>
 
 <section id="t-rep" class="hide"><div class="card"><h2>Parent report</h2>
  <label>Choose student</label><select id="sid"></select>
@@ -104,7 +104,7 @@ const TABS=[["add","Add"],["list","Sessions"],["ins","Insights"],["rep","Reports
 $("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
 $("nav").onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
 function fillLists(){const u=k=>[...new Set(D.map(s=>s[k]).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");$("names").innerHTML=u("student_id");$("chaps").innerHTML=u("chapter")}
-function show(t){if(t==="add")fillLists();TABS.forEach(x=>$("t-"+x[0]).classList.toggle("hide",x[0]!==t));[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="list")renderList();if(t==="ins")renderIns();if(t==="rep")fillStudents()}
+function show(t){if(t==="add")fillLists();TABS.forEach(x=>$("t-"+x[0]).classList.toggle("hide",x[0]!==t));[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="list")renderList();if(t==="ins"){fillIns();renderIns()}if(t==="rep")fillStudents()}
 
 /* ---------- add session ---------- */
 $("save").onclick=()=>{
@@ -130,7 +130,11 @@ $("tbl").onclick=e=>{const i=e.target.dataset.del;if(i!==undefined&&confirm("Del
 function bars(items,max,fmt){return items.map((it,i)=>`<div class="row"><span>${it[0]}</span><div class="bar ${i?"g2":""}" style="width:${Math.max(2,it[1]/max*100)*.6}%"></div><b>${fmt(it[1])}</b></div>`).join("")}
 function verdictGroup(a,b,d){if(a.length<2||b.length<2)return["Early look: only 1 session in a group, so no conclusion yet",1];if(a.length<8||b.length<8)return["Early look: "+(Math.abs(d)>=.5?"possible difference":"no clear difference")+", based on few sessions",1];return Math.abs(d)>=.5?["Clear difference","ok"]:Math.abs(d)>=.2?["Small difference","ok"]:["No meaningful difference",1]}
 function verdictCorr(r,n){if(n<3)return["Needs at least 3 sessions to show a link",1];if(n<20)return["Early look: based on "+n+" sessions, treat with care",1];return Math.abs(r)>=.3?["Clear pattern","ok"]:Math.abs(r)>=.15?["Possible weak pattern","ok"]:["No clear pattern",1]}
-function renderIns(){
+function renderIns(){const sel=$("isid").value,full=D;if(sel)D=full.filter(s=>s.student_id===sel);try{renderIns0(sel)}finally{D=full}}
+function fillIns(){const cur=$("isid").value,ids=[...new Set(D.map(s=>s.student_id))].sort((a,b)=>a.localeCompare(b));$("isid").innerHTML=`<option value="">All students (${ids.length})</option>`+ids.map(i=>`<option value="${esc(i)}">${esc(i)}</option>`).join("");if(ids.includes(cur))$("isid").value=cur}
+$("isid").onchange=renderIns;
+function summaryTable(){const ids=[...new Set(D.map(s=>s.student_id))].sort((a,b)=>a.localeCompare(b));if(!ids.length)return"";return `<div class="card"><h2>Who is doing what</h2><div class="sc"><table><tr><th>Student</th><th>Sessions</th><th>Avg gain</th><th>Engage</th><th>Tests</th></tr>${ids.map(i=>{const a=D.filter(s=>s.student_id===i),m=summ(a),t=a.filter(s=>s.test_marks!=null&&s.test_marks!==""&&s.test_total>0).map(s=>s.test_marks/s.test_total*100);return `<tr><td>${esc(i)}</td><td>${a.length}</td><td>${m.imp.toFixed(1)}</td><td>${m.eng.toFixed(1)}</td><td>${t.length?mean(t).toFixed(0)+"%":"–"}</td></tr>`}).join("")}</table></div><p class="note">Pick a student above to see their own insights.</p></div>`}
+function renderIns0(sel){
  if(D.length<1){$("ins").innerHTML=`<div class="card"><h2>Insights</h2><p>Add at least 1 session to see insights. You can also load sample data from the Data tab to explore.</p></div>`;return}
  const ch=D.filter(s=>s.explanation_style==="chunked").map(imp),wh=D.filter(s=>s.explanation_style==="whole").map(imp);
  const im=D.filter(s=>s.feedback_type==="immediate"&&s.mistakes_made>0).map(catchRate),de=D.filter(s=>s.feedback_type==="delayed"&&s.mistakes_made>0).map(catchRate);
@@ -147,7 +151,7 @@ function renderIns(){
  if(T.length){const grp=k=>{const m={};T.forEach(s=>{const key=(s[k]||"").trim();if(!key)return;(m[key]=m[key]||[]).push(s.test_marks/s.test_total*100)});return Object.entries(m).map(([n,a])=>[esc(n),mean(a)]).sort((a,b)=>a[1]-b[1])};
   const bs=grp("subject"),bc=grp("chapter");
   h+=`<div class="card"><h2>5. Test marks by subject and chapter</h2>${bs.length?"<h3>Subjects</h3>"+bars(bs,100,v=>v.toFixed(0)+"%"):""}${bc.length?"<h3 style='margin-top:8px'>Chapters (lowest first)</h3>"+bars(bc.slice(0,6),100,v=>v.toFixed(0)+"%"):""}<p class="note">Average test percentage. Chapters at the top of a list may need revision.</p></div>`}
- $("ins").innerHTML=(D.length<10?`<div class="card"><p class="warn">Early look: only ${D.length} session${D.length===1?"":"s"} so far.</p><p class="note">Results from so few sessions can swing a lot from one day to the next. Use them as a starting point and keep adding sessions.</p></div>`:"")+h+`<p class="note">Based on ${D.length} sessions. Verdicts are simple rules of thumb, not formal statistical tests.</p>`;
+ $("ins").innerHTML=(sel?`<div class="card"><h2>Insights for ${esc(sel)}</h2><p class="note">Based on this student’s ${D.length} session${D.length===1?"":"s"} only.</p></div>`:summaryTable())+(D.length<10?`<div class="card"><p class="warn">Early look: only ${D.length} session${D.length===1?"":"s"} so far.</p><p class="note">Results from so few sessions can swing a lot from one day to the next. Use them as a starting point and keep adding sessions.</p></div>`:"")+h+`<p class="note">Based on ${D.length} sessions. Verdicts are simple rules of thumb, not formal statistical tests.</p>`;
 }
 
 /* ---------- reports ---------- */
