@@ -97,7 +97,7 @@ function cohen(a,b){const na=a.length,nb=b.length,p=Math.sqrt(((na-1)*sd(a)**2+(
 const imp=s=>s.post_quiz_score-s.pre_quiz_score;
 const catchRate=s=>s.mistakes_made>0?s.mistakes_self_identified/s.mistakes_made:null;
 const label=r=>{const a=Math.abs(r);return a<.1?"very weak":a<.3?"weak":a<.5?"moderate":"strong"};
-const dlabel=d=>{const a=Math.abs(d);return a<.2?"negligible":a<.5?"small":a<.8?"medium":"large"};
+const dlabel=d=>{const a=Math.abs(d);if(isNaN(a))return"unknown";return a<.2?"negligible":a<.5?"small":a<.8?"medium":"large"};
 
 /* ---------- navigation ---------- */
 const TABS=[["add","Add"],["list","Sessions"],["ins","Insights"],["rep","Reports"],["data","Data"]];
@@ -128,26 +128,26 @@ $("tbl").onclick=e=>{const i=e.target.dataset.del;if(i!==undefined&&confirm("Del
 
 /* ---------- insights ---------- */
 function bars(items,max,fmt){return items.map((it,i)=>`<div class="row"><span>${it[0]}</span><div class="bar ${i?"g2":""}" style="width:${Math.max(2,it[1]/max*100)*.6}%"></div><b>${fmt(it[1])}</b></div>`).join("")}
-function verdictGroup(a,b,d){if(a.length<8||b.length<8)return["Need more data (8+ sessions in each group)",1];return Math.abs(d)>=.5?["Clear difference","ok"]:Math.abs(d)>=.2?["Small difference","ok"]:["No meaningful difference",1]}
-function verdictCorr(r,n){if(n<20)return["Need more data (20+ sessions)",1];return Math.abs(r)>=.3?["Clear pattern","ok"]:Math.abs(r)>=.15?["Possible weak pattern","ok"]:["No clear pattern",1]}
+function verdictGroup(a,b,d){if(a.length<2||b.length<2)return["Early look: only 1 session in a group, so no conclusion yet",1];if(a.length<8||b.length<8)return["Early look: "+(Math.abs(d)>=.5?"possible difference":"no clear difference")+", based on few sessions",1];return Math.abs(d)>=.5?["Clear difference","ok"]:Math.abs(d)>=.2?["Small difference","ok"]:["No meaningful difference",1]}
+function verdictCorr(r,n){if(n<3)return["Needs at least 3 sessions to show a link",1];if(n<20)return["Early look: based on "+n+" sessions, treat with care",1];return Math.abs(r)>=.3?["Clear pattern","ok"]:Math.abs(r)>=.15?["Possible weak pattern","ok"]:["No clear pattern",1]}
 function renderIns(){
- if(D.length<6){$("ins").innerHTML=`<div class="card"><h2>Insights</h2><p>Add at least 6 sessions to see patterns. You can also load sample data from the Data tab to explore.</p></div>`;return}
+ if(D.length<1){$("ins").innerHTML=`<div class="card"><h2>Insights</h2><p>Add at least 1 session to see insights. You can also load sample data from the Data tab to explore.</p></div>`;return}
  const ch=D.filter(s=>s.explanation_style==="chunked").map(imp),wh=D.filter(s=>s.explanation_style==="whole").map(imp);
  const im=D.filter(s=>s.feedback_type==="immediate"&&s.mistakes_made>0).map(catchRate),de=D.filter(s=>s.feedback_type==="delayed"&&s.mistakes_made>0).map(catchRate);
  let h="";const card=(t,body,v)=>h+=`<div class="card"><h2>${t}</h2>${body}<p class="${v[1]===1?"warn":"ok"}">${v[0]}</p></div>`;
- if(ch.length>1&&wh.length>1){const d=cohen(ch,wh);card("1. Does breaking a concept into smaller steps help?",bars([["Small steps",mean(ch)],["All at once",mean(wh)]],Math.max(mean(ch),mean(wh),1),v=>v.toFixed(1)+" pts")+`<p class="note">Average quiz improvement. Difference ${(mean(ch)-mean(wh)).toFixed(1)} points (${dlabel(d)} effect).</p>`,verdictGroup(ch,wh,d))}
+ if(ch.length>0&&wh.length>0){const d=ch.length>1&&wh.length>1?cohen(ch,wh):NaN;card("1. Does breaking a concept into smaller steps help?",bars([["Small steps",mean(ch)],["All at once",mean(wh)]],Math.max(mean(ch),mean(wh),1),v=>v.toFixed(1)+" pts")+`<p class="note">Average quiz improvement. Difference ${(mean(ch)-mean(wh)).toFixed(1)} points${isNaN(d)?" (effect size needs 2+ sessions per style)":" ("+dlabel(d)+" effect)"}.</p>`,verdictGroup(ch,wh,d))}
  else card("1. Smaller steps vs all at once",`<p class="note">Record sessions using both styles to compare them.</p>`,["Need both styles",1]);
  const rq=spearman(D.map(s=>s.confidence_before),D.map(s=>s.questions_asked));
- card("2. Are confident students more willing to ask questions?",`<p>Link between confidence and questions: <b>${rq.toFixed(2)}</b> (${label(rq)} ${rq>=0?"positive":"negative"}).</p><p class="note">Closer to +1 means more confident students ask more. Quiet students may simply be unsure, so invite questions gently.</p>`,verdictCorr(rq,D.length));
+ card("2. Are confident students more willing to ask questions?",`<p>${D.length<3?"Add at least 3 sessions to see this link.":`Link between confidence and questions: <b>${rq.toFixed(2)}</b> (${label(rq)} ${rq>=0?"positive":"negative"}).`}</p><p class="note">Closer to +1 means more confident students ask more. Quiet students may simply be unsure, so invite questions gently.</p>`,verdictCorr(rq,D.length));
  const px=D.map(s=>s.practice_minutes),py=D.map(imp),rp=pearson(px,py),slope=rp*sd(py)/sd(px);
- card("3. How does practice relate to improvement?",`<p>Practice and score improvement: <b>${rp.toFixed(2)}</b> (${label(rp)}). About <b>${(slope*10).toFixed(1)} points</b> per extra 10 minutes.</p><p class="note">Students who practise more may also be more motivated, so this does not prove practice alone causes the gain.</p>`,verdictCorr(rp,D.length));
- if(im.length>1&&de.length>1){const d=cohen(im,de);card("4. Does immediate feedback help students spot mistakes?",bars([["Immediate",mean(im)*100],["Delayed",mean(de)*100]],100,v=>v.toFixed(0)+"%")+`<p class="note">Share of their own mistakes students noticed.</p>`,verdictGroup(im,de,d))}
+ card("3. How does practice relate to improvement?",`<p>${D.length<3?"Add at least 3 sessions to see this link.":`Practice and score improvement: <b>${rp.toFixed(2)}</b> (${label(rp)}). About <b>${(slope*10).toFixed(1)} points</b> per extra 10 minutes.`}</p><p class="note">Students who practise more may also be more motivated, so this does not prove practice alone causes the gain.</p>`,verdictCorr(rp,D.length));
+ if(im.length>0&&de.length>0){const d=im.length>1&&de.length>1?cohen(im,de):NaN;card("4. Does immediate feedback help students spot mistakes?",bars([["Immediate",mean(im)*100],["Delayed",mean(de)*100]],100,v=>v.toFixed(0)+"%")+`<p class="note">Share of their own mistakes students noticed.</p>`,verdictGroup(im,de,d))}
  else card("4. Immediate vs delayed feedback",`<p class="note">Record sessions with both feedback types to compare them.</p>`,["Need both types",1]);
  const T=D.filter(s=>s.test_marks!=null&&s.test_marks!==""&&s.test_total>0);
  if(T.length){const grp=k=>{const m={};T.forEach(s=>{const key=(s[k]||"").trim();if(!key)return;(m[key]=m[key]||[]).push(s.test_marks/s.test_total*100)});return Object.entries(m).map(([n,a])=>[esc(n),mean(a)]).sort((a,b)=>a[1]-b[1])};
   const bs=grp("subject"),bc=grp("chapter");
   h+=`<div class="card"><h2>5. Test marks by subject and chapter</h2>${bs.length?"<h3>Subjects</h3>"+bars(bs,100,v=>v.toFixed(0)+"%"):""}${bc.length?"<h3 style='margin-top:8px'>Chapters (lowest first)</h3>"+bars(bc.slice(0,6),100,v=>v.toFixed(0)+"%"):""}<p class="note">Average test percentage. Chapters at the top of a list may need revision.</p></div>`}
- $("ins").innerHTML=h+`<p class="note">Based on ${D.length} sessions. Verdicts are simple rules of thumb, not formal statistical tests.</p>`;
+ $("ins").innerHTML=(D.length<10?`<div class="card"><p class="warn">Early look: only ${D.length} session${D.length===1?"":"s"} so far.</p><p class="note">Results from so few sessions can swing a lot from one day to the next. Use them as a starting point and keep adding sessions.</p></div>`:"")+h+`<p class="note">Based on ${D.length} sessions. Verdicts are simple rules of thumb, not formal statistical tests.</p>`;
 }
 
 /* ---------- reports ---------- */
